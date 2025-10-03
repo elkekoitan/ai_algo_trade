@@ -8,8 +8,8 @@ import asyncio
 from typing import Dict, List, Optional, Any
 from datetime import datetime, timedelta
 import json
-from google import genai
-from google.genai import types
+import google.generativeai as genai
+from google.generativeai import types
 
 class GeminiAIService:
     def __init__(self):

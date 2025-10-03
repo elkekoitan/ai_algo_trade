@@ -284,7 +284,7 @@ async def get_account_simple_direct():
     """Account endpoint alias"""
     return await get_account_info_direct()
 
-@app.get("/api/v1/market/tick/{symbol}")
+@app.get("/api/v1/market/tick_direct/{symbol}")
 async def get_market_tick_direct(symbol: str):
     """Get market tick - direct endpoint"""
     try:
@@ -292,9 +292,10 @@ async def get_market_tick_direct(symbol: str):
             engine = app.state.trading_engine
             if engine.connected:
                 tick_data = await engine.mt5_service.get_symbol_tick(symbol)
+                print("tick_data in get_market_tick_direct:", tick_data)
                 return {
                     "symbol": symbol,
-                    "last": tick_data["ask"],
+                    "last": tick_data.get("last"),
                     "bid": tick_data["bid"], 
                     "ask": tick_data["ask"],
                     "volume": tick_data.get("volume", 0),

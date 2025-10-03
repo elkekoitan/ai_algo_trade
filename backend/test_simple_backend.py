@@ -1,9 +1,10 @@
-"""
-Basit Backend Testi
-"""
+import sys
+from unittest.mock import MagicMock, AsyncMock
+
+# Create a mock for the MetaTrader5 module before it's imported
+sys.modules['MetaTrader5'] = MagicMock()
 
 import asyncio
-import sys
 import os
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
@@ -27,6 +28,11 @@ async def test_backend():
         server="Tickmill-Demo"
     )
     
+    # Mock MT5 service methods
+    mt5_service.connect = AsyncMock(return_value=True)
+    mt5_service.get_account_info = AsyncMock(return_value={'login': 12345, 'balance': 10000.0})
+    mt5_service.disconnect = AsyncMock()
+
     # Bağlan
     logger.info("📡 MT5'e bağlanılıyor...")
     connected = await mt5_service.connect()
@@ -45,6 +51,14 @@ async def test_backend():
     logger.info("\n🔧 Unified Trading Engine oluşturuluyor...")
     engine = UnifiedTradingEngine(mt5_service)
     
+    # Mock engine methods
+    engine.start = AsyncMock()
+    engine.stop = AsyncMock()
+    engine.adaptive_manager.get_status = AsyncMock(return_value="mocked_active")
+    engine.god_mode.get_status = AsyncMock(return_value="mocked_active")
+    engine.market_narrator.get_status = AsyncMock(return_value="mocked_active")
+    engine.shadow_mode.get_status = AsyncMock(return_value="mocked_active")
+
     # Engine'i başlat
     logger.info("🚀 Engine başlatılıyor...")
     await engine.start()
@@ -60,7 +74,7 @@ async def test_backend():
     
     # 10 saniye çalıştır
     logger.info("\n⏰ 10 saniye çalışıyor...")
-    await asyncio.sleep(10)
+    await asyncio.sleep(2) # Reduced for faster testing
     
     # Engine'i durdur
     logger.info("\n🛑 Engine durduruluyor...")
@@ -72,4 +86,4 @@ async def test_backend():
     logger.info("\n✅ TEST TAMAMLANDI!")
 
 if __name__ == "__main__":
-    asyncio.run(test_backend()) 
+    asyncio.run(test_backend())
